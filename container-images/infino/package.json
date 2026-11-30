@@ -1,0 +1,12 @@
+{
+  "name": "infino-on-vercel",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@infino-ai/infino": "0.13.1"
+  }
+}
