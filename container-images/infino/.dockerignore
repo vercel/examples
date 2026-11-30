@@ -1,0 +1,7 @@
+node_modules
+local-test
+.vercel
+.env
+.env*.local
+README.md
+vercel.json
