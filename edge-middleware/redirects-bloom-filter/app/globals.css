@@ -1,3 +1,78 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light dark;
+  --ds-background-100: #ffffff;
+  --ds-background-200: #fafafa;
+  --ds-gray-100: #f2f2f2;
+  --ds-gray-200: #ebebeb;
+  --ds-gray-400: #eaeaea;
+  --ds-gray-700: #8f8f8f;
+  --ds-gray-900: #666666;
+  --ds-gray-1000: #171717;
+  --ds-blue-100: #eef6ff;
+  --ds-blue-300: #cce4ff;
+  --ds-blue-700: #0070f3;
+  --ds-blue-900: #075eaf;
+  --ds-green-100: #eefaf1;
+  --ds-green-300: #ccebd4;
+  --ds-green-700: #2e9b4b;
+  --ds-green-900: #187637;
+  --ds-amber-100: #fff7e6;
+  --ds-amber-300: #ffe1a8;
+  --ds-amber-900: #8a4900;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ds-background-100: #0a0a0a;
+    --ds-background-200: #000000;
+    --ds-gray-100: #1a1a1a;
+    --ds-gray-200: #1f1f1f;
+    --ds-gray-400: #2e2e2e;
+    --ds-gray-700: #8f8f8f;
+    --ds-gray-900: #a1a1a1;
+    --ds-gray-1000: #ededed;
+    --ds-blue-100: #0d2a3f;
+    --ds-blue-300: #164e7a;
+    --ds-blue-700: #3291ff;
+    --ds-blue-900: #b7dcff;
+    --ds-green-100: #0f2e1b;
+    --ds-green-300: #1d5e34;
+    --ds-green-700: #45b75f;
+    --ds-green-900: #a9e8b7;
+    --ds-amber-100: #331f05;
+    --ds-amber-300: #6b4608;
+    --ds-amber-900: #ffd58a;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-background-100: var(--ds-background-100);
+  --color-background-200: var(--ds-background-200);
+  --color-gray-100: var(--ds-gray-100);
+  --color-gray-200: var(--ds-gray-200);
+  --color-gray-400: var(--ds-gray-400);
+  --color-gray-700: var(--ds-gray-700);
+  --color-gray-900: var(--ds-gray-900);
+  --color-gray-1000: var(--ds-gray-1000);
+  --color-blue-100: var(--ds-blue-100);
+  --color-blue-300: var(--ds-blue-300);
+  --color-blue-700: var(--ds-blue-700);
+  --color-blue-900: var(--ds-blue-900);
+  --color-green-100: var(--ds-green-100);
+  --color-green-300: var(--ds-green-300);
+  --color-green-700: var(--ds-green-700);
+  --color-green-900: var(--ds-green-900);
+  --color-amber-100: var(--ds-amber-100);
+  --color-amber-300: var(--ds-amber-300);
+  --color-amber-900: var(--ds-amber-900);
+}
+
+@layer base {
+  body {
+    @apply bg-background-200 font-sans text-sm text-gray-1000 antialiased;
+  }
+}

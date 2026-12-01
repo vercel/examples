@@ -1,20 +1,22 @@
 import type { Metadata } from 'next'
-import '@vercel/examples-ui/globals.css'
-import { ClientLayout } from './client-layout'
+import type { ReactNode } from 'react'
+import { GeistMono } from 'geist/font/mono'
+import { GeistSans } from 'geist/font/sans'
+import { SiteHeader } from '@/components/site-header'
+import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Redirect link examples',
+  title: 'Redirects with a Bloom filter',
+  description:
+    'Serve 50,000 redirects from Next.js Proxy, using a Bloom filter to skip lookups for paths that are not redirects.',
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body>
-        <ClientLayout>{children}</ClientLayout>
+        <SiteHeader />
+        {children}
       </body>
     </html>
   )
