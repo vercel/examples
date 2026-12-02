@@ -19,7 +19,7 @@ that are listed below.
 - [On-Demand Incremental Static Regeneration (ISR)](./on-demand-isr)
 - [Overrides](./overrides)
 - [Prerender Functions](./prerender-functions)
-- [Preview Mode](./preview-mode)
+- [Draft Mode](./draft-mode)
 - [Routes](./routes)
 - [Serverless Functions](./serverless-functions)
 - [Static Files](./static-files)
