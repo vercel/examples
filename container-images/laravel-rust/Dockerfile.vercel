@@ -1,0 +1,56 @@
+# Laravel Rust on Vercel: fetch the pinned starter, build Vite/Inertia assets
+# and the release binary, and ship a slim runtime image.
+
+# Laravel Rust is in beta with no tagged release on this starter repo yet, so pin a commit.
+ARG LARAVEL_RUST_COMMIT=af5a71e6cc376e17101377af2498388d3012c1b6
+
+# 1. Fetch the upstream Laravel Rust application at the pinned commit.
+FROM rust:1.99-bookworm AS source
+ARG LARAVEL_RUST_COMMIT
+WORKDIR /src
+RUN git init -q . \
+ && git remote add origin https://github.com/laravel/rust.git \
+ && git fetch -q --depth 1 origin "$LARAVEL_RUST_COMMIT" \
+ && git checkout -q FETCH_HEAD
+
+# 2. Build the React + Inertia + Tailwind frontend assets into public/build/.
+FROM node:24-bookworm-slim AS assets
+WORKDIR /src
+COPY --from=source /src/package.json /src/package-lock.json /src/tsconfig.json /src/vite.config.ts ./
+COPY --from=source /src/resources ./resources
+COPY --from=source /src/public ./public
+RUN npm ci --no-audit --no-fund && npm run build
+
+# 3. Compile the release Rust binary (same Debian release as runtime below).
+FROM source AS build
+ENV CARGO_TARGET_DIR=/tmp/target
+RUN cargo build --release
+
+# 4. Runtime: slim Debian image with CA certs, binary, built assets, and views.
+FROM debian:bookworm-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --create-home --uid 1000 laravel \
+ && mkdir -p /app/storage/framework/sessions /app/storage/framework/cache /app/storage/logs \
+ && chown -R laravel:laravel /app
+
+WORKDIR /app
+COPY --from=build /tmp/target/release/laravel-rust-skeleton /usr/local/bin/laravel-rust
+COPY --from=assets --chown=laravel:laravel /src/public ./public
+COPY --from=source --chown=laravel:laravel /src/resources/views ./resources/views
+
+USER laravel
+
+# Vercel routes container traffic to PORT (default 80) and sets VERCEL_* URL vars.
+# Laravel Rust reads SERVER_HOST, SERVER_PORT, and APP_URL (used by TrustHosts in production).
+ENV APP_ENV=production \
+    APP_DEBUG=false \
+    LOG_CHANNEL=stderr \
+    SESSION_DRIVER=cookie \
+    CACHE_STORE=memory \
+    SERVER_HOST=0.0.0.0 \
+    SERVER_SHUTDOWN_TIMEOUT=20 \
+    PORT=80
+
+ENTRYPOINT ["/bin/sh", "-c", "export SERVER_PORT=\"${PORT:-80}\"; if [ -z \"${APP_URL:-}\" ]; then if [ \"${VERCEL_ENV:-}\" = \"production\" ] && [ -n \"${VERCEL_PROJECT_PRODUCTION_URL:-}\" ]; then export APP_URL=\"https://${VERCEL_PROJECT_PRODUCTION_URL}\"; elif [ -n \"${VERCEL_URL:-}\" ]; then export APP_URL=\"https://${VERCEL_URL}\"; elif [ -n \"${VERCEL_PROJECT_PRODUCTION_URL:-}\" ]; then export APP_URL=\"https://${VERCEL_PROJECT_PRODUCTION_URL}\"; fi; fi; exec /usr/local/bin/laravel-rust \"$@\"", "--"]
