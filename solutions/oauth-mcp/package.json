@@ -1,0 +1,41 @@
+{
+  "name": "oauth-mcp",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@9.13.0",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint . --max-warnings=0",
+    "type-check": "tsc --noEmit",
+    "format:check": "prettier --check .",
+    "test": "node --disable-warning=ExperimentalWarning --experimental-strip-types --conditions=react-server --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/mcp": "^1.0.48",
+    "@ai-sdk/react": "^3.0.107",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "ai": "^6.0.105",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "next": "^16.0.10",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "server-only": "0.0.1",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "^16.0.10",
+    "prettier": "^2.8.8",
+    "typescript": "^5.9.3"
+  }
+}
