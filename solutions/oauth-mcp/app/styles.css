@@ -1,0 +1,174 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #171717;
+  background: #fafafa;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 76rem;
+  margin: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(1.7rem, 5vw, 2.4rem);
+  letter-spacing: -0.045em;
+}
+h2 {
+  font-size: 1.125rem;
+}
+h3 {
+  font-size: 1rem;
+}
+a {
+  color: #3036a3;
+}
+button,
+textarea {
+  font: inherit;
+}
+button {
+  border: 1px solid #b7b7bf;
+  border-radius: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  background: white;
+  color: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.primary {
+  background: #292d83;
+  border-color: #292d83;
+  color: white;
+}
+:focus-visible {
+  outline: 3px solid #5159d6;
+  outline-offset: 2px;
+}
+.masthead,
+.connection,
+.task-title,
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.masthead {
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+.masthead p,
+.muted {
+  color: #52525b;
+}
+.connection span,
+.task-title span {
+  font-size: 0.875rem;
+  color: #474754;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.panel {
+  border: 1px solid #dedee4;
+  border-radius: 0.75rem;
+  background: white;
+  padding: 1rem;
+}
+.messages {
+  min-height: 15rem;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding: 0.75rem 0;
+}
+.message {
+  border-bottom: 1px solid #ededf0;
+  padding: 0.65rem;
+  overflow-wrap: anywhere;
+}
+.message p {
+  white-space: pre-wrap;
+}
+.message.user,
+.tool {
+  background: #f5f5fa;
+  border-radius: 0.4rem;
+}
+.tool {
+  padding: 0.25rem 0.5rem;
+  margin: 0.3rem 0;
+  font-size: 0.875rem;
+}
+.composer {
+  display: grid;
+  gap: 0.5rem;
+}
+textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid #b7b7bf;
+  border-radius: 0.4rem;
+  padding: 0.5rem;
+}
+.task,
+.generation > p {
+  margin-top: 0.75rem;
+}
+.task {
+  border: 1px solid #dedee4;
+  border-radius: 0.55rem;
+  padding: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.task-title {
+  justify-content: space-between;
+}
+.task > p {
+  margin-top: 0.4rem;
+}
+pre {
+  background: #f5f5fa;
+  padding: 0.75rem;
+  max-height: 15rem;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+figure {
+  margin: 0.75rem 0 0;
+}
+video,
+img {
+  display: block;
+  width: 100%;
+  max-height: 25rem;
+  object-fit: contain;
+  border-radius: 0.35rem;
+  background: #f5f5fa;
+}
+.error {
+  color: #952131;
+  margin-bottom: 1rem;
+}
+@media (max-width: 48rem) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
