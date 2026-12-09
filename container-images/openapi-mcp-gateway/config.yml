@@ -1,0 +1,48 @@
+# Default gateway configuration for Vercel Container Runtime.
+# Edit this file to mount your own OpenAPI specs, upstream credentials, and per-client OAuth scopes.
+# At runtime, vercel-entrypoint.sh sets `url` from GATEWAY_PUBLIC_URL / VERCEL_PROJECT_PRODUCTION_URL
+# and switches `store.type` to `redis` automatically when REDIS_URL (or KV_URL) is present.
+
+host: "0.0.0.0"
+transport: streamable-http
+
+servers:
+  # Public read-only example: PokéAPI exposed over Streamable HTTP at /pokeapi/mcp,
+  # guarded by OAuth 2.1 client_credentials so the MCP endpoint is never left open.
+  - name: pokeapi
+    spec: https://pokeapi.co/openapi.yml
+    policy:
+      allow:
+        - "GET /api/v2/pokemon/*"
+        - "GET /api/v2/pokemon-species/*"
+    auth:
+      mcp:
+        clients:
+          agent:
+            client_secret: ${MCP_CLIENT_SECRET}
+
+  # Example: large API with dynamic 3-tool exposure (search -> describe -> call)
+  # and a shared upstream bearer token kept server-side:
+  #
+  # - name: github
+  #   spec: https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json
+  #   exposure:
+  #     style: dynamic
+  #   security_schemes:
+  #     token:
+  #       type: http
+  #       scheme: bearer
+  #   security:
+  #     - token: []
+  #   auth:
+  #     upstream:
+  #       credentials:
+  #         token:
+  #           value: ${GITHUB_TOKEN}
+  #     mcp:
+  #       operation_scopes:
+  #         auto: tags
+  #       clients:
+  #         agent:
+  #           client_secret: ${MCP_CLIENT_SECRET}
+  #           scopes: [issues:read, repos:read]
