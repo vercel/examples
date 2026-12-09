@@ -1,0 +1,55 @@
+# Local smoke-test configuration mounted into the container by smoke-test.sh.
+# Exercises:
+#   1. /catalog/mcp — per-client OAuth 2.1 scopes (reader vs writer), shared upstream
+#      bearer credential, pinned/hidden parameter guardrail, and JSONata response shaping.
+#   2. /dynamic/mcp — dynamic exposure (search -> describe -> call meta-tools).
+
+host: "0.0.0.0"
+transport: streamable-http
+
+servers:
+  - name: catalog
+    spec: openapi.json
+    policy:
+      deny:
+        - "DELETE /items/*"
+    operations:
+      listItems:
+        tool:
+          params_strategy: merge
+          params:
+            tenant:
+              hidden: true
+              default: acme
+          response: |
+            {
+              "tenant": tenant,
+              "count": $count(items),
+              "names": [items.name]
+            }
+    auth:
+      upstream:
+        credentials:
+          upstreamBearer:
+            value: ${UPSTREAM_API_KEY}
+      mcp:
+        operation_scopes:
+          auto: tags
+          unscoped: deny
+        clients:
+          reader:
+            client_secret: ${READER_CLIENT_SECRET}
+            scopes: [items:read]
+          writer:
+            client_secret: ${WRITER_CLIENT_SECRET}
+            scopes: [items:read, items:write]
+
+  - name: dynamic
+    spec: openapi.json
+    exposure:
+      style: dynamic
+    auth:
+      upstream:
+        credentials:
+          upstreamBearer:
+            value: ${UPSTREAM_API_KEY}
