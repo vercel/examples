@@ -1,0 +1,7 @@
+node_modules
+.vercel
+.env*
+!.env.example
+*.log
+.DS_Store
+*.tsbuildinfo
