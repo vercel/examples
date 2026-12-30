@@ -1,0 +1,20 @@
+{
+  "name": "read-a-stock-forecast",
+  "private": true,
+  "repository": "https://github.com/vercel/examples.git",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "test": "node --test forecast.test.mjs"
+  },
+  "dependencies": {
+    "@primitivesystemsdev/sdk": "0.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "^5.9.3"
+  }
+}

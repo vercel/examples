@@ -1,0 +1,6 @@
+{
+  "outputDirectory": "public",
+  "functions": {
+    "api/forecast.ts": { "maxDuration": 15 }
+  }
+}

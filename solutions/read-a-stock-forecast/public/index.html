@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reread a stock forecast</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        color: #171717;
+        background: #fafafa;
+        margin: 0;
+        font: 1rem/1.55 system-ui, sans-serif;
+      }
+      main {
+        margin: auto;
+        max-width: 38rem;
+        padding: clamp(2rem, 9vh, 7rem) 1.25rem;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-size: 0.88rem;
+        font-weight: 600;
+      }
+      header::before {
+        content: '';
+        width: 0.62rem;
+        height: 0.62rem;
+        border-radius: 100%;
+        background: #08765f;
+      }
+      h1 {
+        font-size: clamp(2rem, 7vw, 3rem);
+        line-height: 1.06;
+        letter-spacing: -0.046em;
+        margin: 1rem 0;
+      }
+      section {
+        margin-block: 1.8rem;
+        padding: clamp(1rem, 4vw, 1.5rem);
+        background: white;
+        border: 1px solid #dedede;
+        border-radius: 1rem;
+      }
+      #status {
+        margin: 0;
+        min-height: 3.1em;
+      }
+      #answer {
+        font: 600 2.5rem/1.1 system-ui;
+        letter-spacing: -0.06em;
+        margin-bottom: 0.75rem;
+      }
+      nav:not([hidden]) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 1.15rem;
+      }
+      button {
+        cursor: pointer;
+        color: inherit;
+        background: #fff;
+        font: inherit;
+        font-weight: 550;
+        padding: 0.65rem 1rem;
+        border: 1px solid #ccc;
+        border-radius: 0.5rem;
+      }
+      button:first-child {
+        background: #171717;
+        color: #fff;
+        border-color: #171717;
+      }
+      button:hover {
+        border-color: #171717;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      :focus-visible {
+        outline: 3px solid #0074cd;
+        outline-offset: 3px;
+      }
+      footer {
+        font-size: 0.9rem;
+        color: #525252;
+      }
+      a {
+        color: #056251;
+        text-underline-offset: 0.2em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>Vercel Function · Local control</header>
+      <h1>How often do 350 units fall short?</h1>
+      <p>
+        A shop sells up to 20 units a day. The function simulates 10,000 months
+        of orders with a fixed seed. What happens if you close the tab before
+        you get the answer?
+      </p>
+      <section aria-label="Forecast">
+        <div aria-live="polite" aria-atomic="true">
+          <div id="answer"></div>
+          <p id="status">
+            Try losing a reply. Then read the forecast again, even after you
+            reload this page.
+          </p>
+        </div>
+        <nav aria-label="Try the read path" hidden id="actions">
+          <button id="read">Read forecast</button>
+          <button id="drop">Lose a reply</button>
+        </nav>
+        <noscript><a href="/api/forecast">Read the sample result</a></noscript>
+      </section>
+      <footer>
+        Each read uses synthetic data. The function computes the same control on
+        every cold start. Only the optional operator check reads a saved job.
+        <a href="/api/forecast">See the JSON</a>
+      </footer>
+    </main>
+    <script>
+      const read = document.querySelector('#read')
+      const drop = document.querySelector('#drop')
+      const answer = document.querySelector('#answer')
+      const message = document.querySelector('#status')
+      document.querySelector('#actions').hidden = false
+      read.onclick = () => check(false)
+      drop.onclick = () => check(true)
+
+      async function check(discard) {
+        read.disabled = drop.disabled = true
+        message.textContent = 'Reading the control…'
+        answer.textContent = ''
+        try {
+          const response = await fetch('/api/forecast', {
+            cache: 'no-store',
+            credentials: 'omit',
+            signal: AbortSignal.timeout(12000),
+          })
+          if (!response.ok) throw Error()
+          if (discard) {
+            await response.body?.cancel()
+            message.textContent =
+              'Reply discarded. Read the forecast again. Neither action starts a job.'
+            return
+          }
+          const { source, result } = await response.json()
+          if (source !== 'local control') throw Error()
+          const { trials, stockouts, totalShortfall } = result
+          answer.textContent = ((100 * stockouts) / trials).toFixed(2) + '%'
+          message.textContent =
+            stockouts +
+            ' of ' +
+            trials.toLocaleString('en-US') +
+            ' months ran short. The shortfall was ' +
+            totalShortfall.toLocaleString('en-US') +
+            ' units in total.'
+        } catch {
+          message.textContent =
+            'No result to show. Read the forecast again to check.'
+        } finally {
+          read.disabled = drop.disabled = false
+        }
+      }
+    </script>
+  </body>
+</html>
