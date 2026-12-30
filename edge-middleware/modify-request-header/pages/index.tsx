@@ -1,3 +1,4 @@
+import type { GetServerSidePropsContext } from 'next'
 import type { FC, ReactNode } from 'react'
 
 import { Code, Layout, Link, Page, Snippet, Text } from '@vercel/examples-ui'
@@ -10,10 +11,16 @@ const Console: FC<{ children: ReactNode }> = ({ children }) => {
   )
 }
 
-export function getServerSideProps(ctx: any) {
+export function getServerSideProps({ req }: GetServerSidePropsContext) {
   return {
     props: {
-      requestHeaders: ctx.req.headers,
+      requestHeaders: {
+        'x-hello-from-middleware1':
+          req.headers['x-hello-from-middleware1'] ?? null,
+        'x-hello-from-middleware2':
+          req.headers['x-hello-from-middleware2'] ?? null,
+        'user-agent': req.headers['user-agent'] ?? null,
+      },
     },
   }
 }
