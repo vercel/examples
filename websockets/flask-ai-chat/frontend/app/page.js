@@ -69,10 +69,10 @@ export default function Chat() {
       };
 
       ws.onclose = () => {
+        if (cancelled) return;
         setStatus("disconnected");
         setIsStreaming(false);
         wsRef.current = null;
-        if (cancelled) return;
         const attempt = reconnectAttemptRef.current;
         const delay =
           Math.min(1000 * 2 ** attempt, 5000) + Math.random() * 1000;
