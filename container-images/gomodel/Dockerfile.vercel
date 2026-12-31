@@ -1,0 +1,41 @@
+# GoModel on Vercel: fetch the pinned upstream release, build the embedded dashboard, compile the Go binary, ship on distroless.
+
+ARG GOMODEL_VERSION=v0.2.7
+
+# 1. Upstream source at the pinned release tag.
+FROM golang:1.27.4-alpine3.24 AS source
+ARG GOMODEL_VERSION
+RUN apk add --no-cache git
+WORKDIR /src
+RUN git init -q . \
+ && git remote add origin https://github.com/ENTERPILOT/GoModel.git \
+ && git fetch -q --depth 1 origin "refs/tags/${GOMODEL_VERSION}" \
+ && git checkout -q FETCH_HEAD
+
+# 2. The Svelte admin dashboard, embedded into the Go binary at build time.
+FROM node:22-alpine AS ui
+WORKDIR /src/web/dashboard
+COPY --from=source /src/web/dashboard/ ./
+RUN npm ci --no-audit --no-fund --ignore-scripts && npm run build
+
+# 3. Static Go binary with the built dashboard embedded.
+FROM source AS build
+ARG GOMODEL_VERSION
+COPY --from=ui /src/internal/admin/dashboard/static/dist internal/admin/dashboard/static/dist
+RUN CGO_ENABLED=0 go build \
+    -trimpath -tags=grpcnotrace \
+    -ldflags="-s -w -X github.com/enterpilot/gomodel/internal/version.Version=${GOMODEL_VERSION}" \
+    -o /gomodel ./cmd/gomodel \
+ && mkdir -p /app/.cache /app/data \
+ && touch /app/.cache/.keep /app/data/.keep
+
+# 4. Runtime: CA certificates, the static binary, default config, and writable ephemeral dirs.
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /gomodel /gomodel
+COPY --from=build /src/config/*.yaml /app/config/
+COPY --from=build --chown=65532:65532 /app/.cache /app/.cache
+COPY --from=build --chown=65532:65532 /app/data /app/data
+WORKDIR /app
+# GoModel listens on :$PORT when PORT is set. 80 is Vercel's default.
+ENV PORT=80 LOG_FORMAT=json
+ENTRYPOINT ["/gomodel"]
